@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<!--
+  CHE2319 Glossary Quiz
+  A self-contained revision quiz on the CHE2319 Pharmaceutical Chemistry glossary.
+  Open source under the MIT Licence (see LICENSE). No build step, no external files,
+  no tracking: open index.html in any browser or host it on any static web server.
+
+  To edit the terms, change the GLOSSARY array near the top of the <script> block.
+  Each entry is ["Term", "Definition", week number].
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHE2319 Glossary Quiz</title>
+<style>
+/* VOICE everyday study tool for students on phones before a viva
+   IDEA a revision flashcard dealt from the module glossary deck
+   PICTURE the large question card itself, with its week tab and four answers
+   COLOUR university red #E30B09 band, deep indigo #312455 card ink, white ground; green/red only for marking
+   TYPE system sans-serif (no web fonts, works offline)
+   LAYOUT laptop: red band with title and score, card centred 720px, settings strip above; phone: band, card, answers stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141026);--ink:light-dark(#1d1830,#f1eef9);--soft:light-dark(#5d5872,#b9b3cc);
+--red:#e30b09;--indigo:light-dark(#312455,#cbbff5);--card:light-dark(#ffffff,#1f1938);--line:light-dark(#dcd8e6,#3a3258);
+--tint:light-dark(#f3f1f8,#251e42);--ok:light-dark(#11734b,#5fd39c);--okbg:light-dark(#e3f5ec,#123627);--bad:light-dark(#b3120f,#ff8a80);--badbg:light-dark(#fdeceb,#3d1717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.top{background:var(--red);color:#fff;padding:22px max(5vw,16px) 64px}
+.topin{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:800 clamp(28px,5vw,42px)/1.05 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;font-size:15px;opacity:.92}
+.score{display:flex;gap:18px}
+.score div{text-align:right}
+.score b{display:block;font:800 30px/1 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.score span{font-size:13px;opacity:.9}
+main{max-width:760px;margin:-44px auto 0;padding:0 max(16px,3vw) 48px}
+.set{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgba(30,20,60,.08)}
+.set label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--soft);font-weight:600;flex:1 1 150px}
+select{font:16px system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px}
+button{font:600 16px system-ui,"Segoe UI",Roboto,Arial,sans-serif;border-radius:10px;min-height:44px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--indigo);color:var(--bg);border:0;padding:0 18px;flex:0 0 auto}
+.bar{height:8px;background:var(--tint);border-radius:9px;margin:18px 2px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:14px;padding:clamp(18px,4vw,30px);box-shadow:0 6px 24px rgba(30,20,60,.10)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft);font-weight:600}
+.tab{background:var(--indigo);color:var(--bg);border-radius:999px;padding:2px 12px;white-space:nowrap}
+.ask{font-size:14px;color:var(--soft);margin:18px 0 4px}
+.q{font:800 clamp(21px,3.6vw,30px)/1.22 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:-.01em;margin:0 0 20px;color:var(--indigo);text-wrap:balance}
+.q.long{font:600 clamp(18px,2.8vw,22px)/1.4 system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:12px 14px;font-weight:500;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--indigo);background:var(--tint)}
+.opt kbd{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--indigo);font:700 14px system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok kbd{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad kbd{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;background:var(--tint);display:none}
+.fb.show{display:block}
+.fb strong{display:block;margin-bottom:4px}
+.fb .y{color:var(--ok)}.fb .n{color:var(--bad)}
+.next{margin-top:14px;width:100%;background:var(--red);color:#fff;border:0;display:none}
+.next.show{display:block}
+.hint{font-size:13px;color:var(--soft);margin:12px 2px 0}
+.end h2{font:800 clamp(26px,4vw,36px)/1.1 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0 0 6px;color:var(--indigo)}
+.big{font:800 clamp(48px,9vw,72px)/1 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--red);margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.row button{flex:1 1 200px;border:0}
+.alt{background:var(--tint);color:var(--indigo)}
+.miss{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.miss li{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.miss b{color:var(--indigo)}
+.miss small{color:var(--soft);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){.top{padding-bottom:56px}.score b{font-size:24px}.go{flex:1 1 100%}main{display:flex;flex-direction:column}.bar{order:1;margin-top:0;background:var(--card)}.card{order:2}.set{order:3;margin-top:16px}.hint{order:4}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<div><h1>CHE2319 glossary quiz</h1><p class="sub">Pharmaceutical Chemistry viva preparation: test yourself on the module terms</p></div>
+<div class="score" aria-live="polite"><div><b id="sc">0</b><span>correct</span></div><div><b id="qn">1/15</b><span>question</span></div></div>
+</div></header>
+<main>
+<form class="set" id="set">
+<label for="topic">Topic<select id="topic">
+<option value="all">All weeks (1–12)</option>
+<option value="1">Drugs, targets and binding (Weeks 1–3)</option>
+<option value="2">Kinetics and calculation methods (Weeks 4–6)</option>
+<option value="3">Conformations, properties and SAR (Weeks 7–9)</option>
+<option value="4">Reports and the viva (Weeks 10–12)</option>
+</select></label>
+<label for="mode">Question type<select id="mode">
+<option value="mix">Mixed</option>
+<option value="def">Read the definition, pick the term</option>
+<option value="term">Read the term, pick the definition</option>
+</select></label>
+<label for="len">Length<select id="len">
+<option value="10">10 questions</option>
+<option value="15" selected>15 questions</option>
+<option value="25">25 questions</option>
+<option value="999">Every term</option>
+</select></label>
+<button class="go" type="submit">New quiz</button>
+</form>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<section class="card" id="card" aria-live="polite"></section>
+<p class="hint">Tip: on a keyboard, press 1–4 to answer and Enter for the next question. Definitions are from the CHE2319 weekly glossaries.</p>
+</main>
+<script>
+{
+/* ---- GLOSSARY: ["Term", "Definition", week] ---- */
+const GLOSSARY=[["Assessment", "Work that is used to measure a student’s knowledge and skills.", 1],
+["Compound", "A substance made from two or more elements chemically joined together.", 1],
+["Drug", "A chemical substance used to prevent, diagnose or treat a disease.", 1],
+["Drug target", "A biological molecule, usually a protein, that a drug interacts with.", 1],
+["Drug–PDB pair", "The drug selected for the project and a PDB structure containing that drug or a closely related ligand bound to its target.", 1],
+["Identity record", "Basic information used to identify a compound, such as its name, formula, structure and database identifier.", 1],
+["Ligand", "A molecule that binds to a protein or another biological target. A ligand may be a drug.", 1],
+["Molecular structure", "The types of atoms in a molecule and how they are connected and arranged in three dimensions.", 1],
+["PDB ID", "A four-character code used to identify a structure in the Protein Data Bank.", 1],
+["Protein Data Bank (PDB)", "An online database containing experimental three-dimensional structures of proteins, nucleic acids and their ligands.", 1],
+["Binding affinity", "A measure of how strongly a ligand binds to its target.", 2],
+["Binding site", "The region of a protein where a ligand binds.", 2],
+["Hydrogen bond", "An attractive interaction involving a hydrogen atom and an electronegative atom, such as oxygen or nitrogen.", 2],
+["Hydrophobic interaction", "An interaction in which non-polar parts of molecules group together away from water.", 2],
+["Intermolecular force", "An attractive or repulsive force between different molecules.", 2],
+["Ligand–target recognition", "The process by which a ligand fits into and interacts with its biological target.", 2],
+["Non-covalent interaction", "An interaction that does not involve forming a permanent covalent bond. Examples include hydrogen bonds and ionic interactions.", 2],
+["Protein chain", "A connected sequence of amino acids within a protein structure.", 2],
+["Residue", "One amino acid within a protein chain.", 2],
+["Whole-protein view", "A molecular image showing the overall shape of the protein rather than only the binding site.", 2],
+["Charge", "An electrical property of an atom or molecule. A molecule may be positive, negative or neutral.", 3],
+["Experimental structure", "A molecular structure determined using an experimental method such as X-ray crystallography or cryo-electron microscopy.", 3],
+["G protein-coupled receptor (GPCR)", "A membrane protein that transfers chemical signals from outside a cell to the inside.", 3],
+["Hydrogen addition", "The process of adding hydrogen atoms that may not be shown in an experimental PDB structure.", 3],
+["Membrane protein", "A protein located within or attached to a cell membrane.", 3],
+["Protonation state", "The form of a molecule produced when hydrogen ions have been added or removed.", 3],
+["Receptor", "A protein that receives a chemical signal by binding a ligand.", 3],
+["Signal transduction", "The process by which a cell changes an external chemical signal into a response.", 3],
+["Structure preparation", "The steps used to make a molecular structure suitable for a calculation. These may include extracting the ligand, adding hydrogen atoms and checking the charge.", 3],
+["Active site", "The part of an enzyme where the substrate binds and the reaction occurs.", 4],
+["Enzyme", "A biological catalyst that increases the rate of a chemical reaction.", 4],
+["Energy minimisation", "A calculation that adjusts the positions of atoms to find a lower-energy molecular structure.", 4],
+["Force field", "A set of equations and parameters used to estimate molecular energy in a molecular mechanics calculation.", 4],
+["Geometry", "The three-dimensional arrangement of the atoms in a molecule.", 4],
+["Michaelis constant (Km)", "The substrate concentration at which an enzyme reaction reaches half of its maximum rate.", 4],
+["Molecular mechanics", "A method that models atoms as balls connected by springs. It does not calculate electrons directly.", 4],
+["Substrate", "A molecule that is changed during an enzyme-catalysed reaction.", 4],
+["Vmax", "The maximum rate of an enzyme-catalysed reaction when the enzyme is saturated with substrate.", 4],
+["Competitive inhibitor", "An inhibitor that competes with the substrate for the enzyme’s active site.", 5],
+["Conformation", "One possible three-dimensional shape of a molecule produced by rotation around bonds.", 5],
+["Conformer", "A particular conformation of a molecule.", 5],
+["Energy ranking", "Placing calculated structures in order from lowest to highest energy.", 5],
+["Enzyme inhibitor", "A substance that reduces the activity of an enzyme.", 5],
+["Global minimum", "The lowest-energy structure found on a potential energy surface.", 5],
+["Inhibition constant (Ki)", "A value related to the strength of binding between an inhibitor and an enzyme. A lower Ki usually indicates stronger binding.", 5],
+["Lineweaver–Burk plot", "A graph used to examine enzyme kinetics and identify types of enzyme inhibition.", 5],
+["Local minimum", "A stable calculated structure that has low energy but may not be the lowest-energy structure possible.", 5],
+["Potential energy surface", "A representation of how molecular energy changes when the positions of the atoms change.", 5],
+["DNA", "A nucleic acid that stores genetic information.", 6],
+["Frequency calculation", "A calculation used to predict molecular vibrations and check whether an optimised structure is a stable minimum.", 6],
+["Harmonic frequency", "A calculated approximation of the frequency at which atoms vibrate in a molecule.", 6],
+["Imaginary frequency", "A calculated negative frequency. Its presence may show that the structure is not a stable energy minimum.", 6],
+["Nucleic acid", "A biological molecule made from nucleotides. DNA and RNA are nucleic acids.", 6],
+["Nucleotide", "A building block of DNA or RNA containing a sugar, phosphate group and base.", 6],
+["Optimisation", "A calculation that changes a molecular geometry until a lower-energy structure is found.", 6],
+["PM6", "A semi-empirical quantum chemistry method used to calculate molecular geometries and properties relatively quickly.", 6],
+["RNA", "A nucleic acid involved in processes such as protein production and gene regulation.", 6],
+["Semi-empirical method", "A quantum chemistry method that uses experimental information and approximations to reduce calculation time.", 6],
+["Stable minimum", "An optimised structure with no imaginary frequencies.", 6],
+["Bound conformation", "The shape of a ligand when it is bound to its biological target.", 7],
+["Conformational change", "A change in molecular shape caused by rotation around one or more bonds.", 7],
+["Drug candidate", "A compound being investigated as a possible medicine.", 7],
+["Hit compound", "A compound that shows useful activity in an initial screening test.", 7],
+["Isolated molecule", "A molecule modelled without its protein target, solvent or surrounding environment.", 7],
+["Lead compound", "A promising compound selected for further testing and improvement.", 7],
+["Lead optimisation", "The process of changing a lead compound to improve properties such as activity, selectivity or pharmacokinetics.", 7],
+["RMSD", "Root-mean-square deviation: a measure of the difference between the atomic positions in two structures.", 7],
+["Structure alignment", "Placing two molecular structures in the same orientation so that their shapes can be compared.", 7],
+["Structure-based interpretation", "Using a three-dimensional structure to explain experimental or calculated evidence.", 7],
+["Absorption", "The movement of a drug from its site of administration into the bloodstream.", 8],
+["ADME", "An abbreviation for absorption, distribution, metabolism and excretion.", 8],
+["Descriptor", "A numerical value used to describe a molecular property.", 8],
+["Dipole moment", "A measure of the separation of positive and negative charge within a molecule.", 8],
+["Distribution", "The movement of a drug from the bloodstream into tissues and organs.", 8],
+["Electrostatic potential (ESP)", "A calculated representation of how positive and negative electrical regions are distributed around a molecule.", 8],
+["Excretion", "The removal of a drug or its metabolites from the body.", 8],
+["Flexibility", "The ability of a molecule to adopt different conformations.", 8],
+["Lipophilicity", "A measure of how strongly a compound prefers a fatty or non-polar environment rather than water.", 8],
+["Metabolism", "The chemical conversion of a drug into other compounds within the body.", 8],
+["Molecular descriptor", "A calculated or measured value such as molecular mass, polarity or number of hydrogen-bond donors.", 8],
+["Polarity", "The unequal distribution of electrical charge within a bond or molecule.", 8],
+["Atomic charge", "A calculated estimate of the distribution of electrical charge on an atom within a molecule.", 9],
+["Electron density", "A representation of where electrons are most likely to be found in a molecule.", 9],
+["Frontier molecular orbitals", "The HOMO and LUMO, which are important when discussing molecular reactivity.", 9],
+["HOMO", "The highest occupied molecular orbital: the highest-energy orbital that contains electrons.", 9],
+["HOMO–LUMO gap", "The energy difference between the HOMO and LUMO.", 9],
+["LUMO", "The lowest unoccupied molecular orbital: the lowest-energy orbital that does not contain electrons.", 9],
+["Medicinal chemistry optimisation", "Changing a compound’s chemical structure to improve its suitability as a drug.", 9],
+["Mulliken charge", "An estimate of atomic charge calculated by dividing electron density between the atoms.", 9],
+["Molecular orbital", "A mathematical description of the location and energy of electrons in a molecule.", 9],
+["Structure–activity relationship (SAR)", "The relationship between changes in chemical structure and changes in biological activity.", 9],
+["Aim", "A short statement explaining the question investigated in the work.", 10],
+["Caption", "A short explanation placed below a figure or above a table.", 10],
+["Computational method", "A description of the software, molecular structure, settings and calculation used.", 10],
+["Discussion", "An explanation of what the results may mean and how they relate to pharmaceutical chemistry.", 10],
+["Evidence", "Figures, tables, numerical values, observations or calculation outputs that support a statement.", 10],
+["Figure", "A labelled image, graph or molecular representation used to present evidence.", 10],
+["Limitation", "Something that the model, method or calculation cannot show reliably.", 10],
+["Reference", "Details of a source used to support information in a report.", 10],
+["Result", "An observation or value obtained from an experiment, calculation or analysis.", 10],
+["Scientific report", "A structured written account of the aim, method, results, discussion and limitations of an investigation.", 10],
+["Units", "Standard quantities used with numerical values, such as degrees, ångströms or kilojoules per mole.", 10],
+["Formative assessment", "Practice work that provides feedback but does not normally contribute to the final module mark.", 11],
+["Interpretation", "An explanation of what a result suggests.", 11],
+["Personal account", "A description, written in the student’s own words, of what they did and observed.", 11],
+["Presentation rehearsal", "A practice presentation used to improve timing, clarity and confidence.", 11],
+["Quality check", "A check for missing information, unclear figures, incorrect units or unsupported statements.", 11],
+["Supporting evidence", "Results or figures used to support an explanation.", 11],
+["Verification question", "A question used to check that a student understands and can explain their submitted work.", 11],
+["Viva voce", "A spoken assessment in which a student answers questions about their work.", 11],
+["Academic integrity", "Completing and presenting work honestly and acknowledging any sources used.", 12],
+["Integrated report", "A report that connects evidence from different parts of the module into one investigation.", 12],
+["Original work", "Work produced by the student and based on their own activities, decisions and understanding.", 12],
+["Summative assessment", "Assessed work that contributes to the final module mark.", 12],
+["Submission", "The formal process of handing in assessed work.", 12],
+["Verification presentation", "A presentation used to confirm that students understand the work they submitted.", 12],
+["Written evidence", "Recorded information such as methods, results, values, tables and figure captions.", 12],
+["Own words", "A student’s personal way of explaining what they did and understood. The account should not be copied or generated by artificial intelligence.", 12]];
+/* ---- end of glossary ---- */
+const RAW=GLOSSARY;
+const T=RAW.map(([t,d,w],i)=>({i,t,d,w,g:w<=3?1:w<=6?2:w<=9?3:4}));
+const SAME=[["Descriptor","Molecular descriptor"],["Energy minimisation","Optimisation"],["Conformation","Conformer"],["Personal account","Own words","Original work"],["Evidence","Supporting evidence","Written evidence"],["Verification presentation","Viva voce","Verification question"],["Integrated report","Scientific report"],["Stable minimum","Local minimum"]];
+const clash=(a,b)=>SAME.some(s=>s.includes(a.t)&&s.includes(b.t));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+let Q=[],k=0,score=0,missed=[],locked=false;
+const store={get(){try{return JSON.parse(localStorage.getItem("che2319q")||"{}")}catch(e){return{}}},set(v){try{localStorage.setItem("che2319q",JSON.stringify(v))}catch(e){}}};
+
+function pickDistractors(item,pool){
+  const near=shuf(pool.filter(x=>x.i!==item.i&&x.g===item.g&&!clash(x,item)));
+  const far=shuf(T.filter(x=>x.i!==item.i&&x.g!==item.g&&!clash(x,item)));
+  return near.concat(far).slice(0,3);
+}
+function build(items,mode){
+  return items.map(it=>{
+    const m=mode==="mix"?(Math.random()<.5?"def":"term"):mode;
+    const opts=shuf([it].concat(pickDistractors(it,T)));
+    return {it,m,opts};
+  });
+}
+function start(list){
+  const topic=$("topic").value,mode=$("mode").value,len=+$("len").value;
+  let pool=list||T.filter(x=>topic==="all"||String(x.g)===topic);
+  pool=shuf(pool).slice(0,Math.min(len,pool.length));
+  Q=build(pool,mode);k=0;score=0;missed=[];show();
+}
+function show(){
+  locked=false;
+  const q=Q[k];$("sc").textContent=score;$("qn").textContent=(k+1)+"/"+Q.length;
+  $("prog").style.width=(k/Q.length*100)+"%";
+  const isDef=q.m==="def";
+  const prompt=isDef?q.it.d:q.it.t;
+  $("card").innerHTML=`<div class="meta"><span class="tab">Week ${q.it.w}</span><span>Question ${k+1} of ${Q.length}</span></div>
+  <p class="ask">${isDef?"Which term matches this definition?":"Which definition matches this term?"}</p>
+  <p class="q${isDef?" long":""}">${esc(prompt)}</p>
+  <div class="opts">${q.opts.map((o,n)=>`<button class="opt" type="button" data-n="${n}" id="o${n}"><kbd>${n+1}</kbd><span>${esc(isDef?o.t:o.d)}</span></button>`).join("")}</div>
+  <div class="fb" id="fb"></div><button class="next" type="button" id="nx">${k+1<Q.length?"Next question":"See my result"}</button>`;
+  document.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.n)));
+  $("nx").addEventListener("click",next);
+}
+function answer(n){
+  if(locked)return;locked=true;
+  const q=Q[k],right=q.opts.findIndex(o=>o.i===q.it.i),good=n===right;
+  if(good)score++;else missed.push(q.it);
+  document.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(i===right)b.classList.add("ok");else if(i===n)b.classList.add("bad")});
+  const fb=$("fb");fb.classList.add("show");
+  fb.innerHTML=`<strong class="${good?"y":"n"}">${good?"Correct.":"Not quite."}</strong><b>${esc(q.it.t)}</b>: ${esc(q.it.d)}`;
+  $("sc").textContent=score;$("prog").style.width=((k+1)/Q.length*100)+"%";
+  const nx=$("nx");nx.classList.add("show");nx.focus();
+}
+function next(){if(!locked)return;k++;if(k<Q.length)show();else finish()}
+function finish(){
+  const pct=Math.round(score/Q.length*100);
+  const best=store.get();const key=$("topic").value;const prev=best[key]||0;if(pct>prev){best[key]=pct;store.set(best)}
+  const msg=pct>=80?"Strong. You can use these terms confidently in the viva.":pct>=60?"Good. Review the terms below, then try again.":"Keep going. Read the definitions below aloud, then retry the ones you missed.";
+  $("card").innerHTML=`<div class="end"><h2>Quiz complete</h2><p class="big">${score}/${Q.length}</p>
+  <p>${pct}% correct. ${msg}${prev?` Your best on this topic before today: ${prev}%.`:""}</p>
+  <div class="row">${missed.length?`<button class="go" type="button" id="rm">Retry the ${missed.length} I missed</button>`:""}<button class="alt" type="button" id="ag">New quiz</button></div>
+  ${missed.length?`<h3>Terms to review</h3><ul class="miss">${missed.map(m=>`<li><b>${esc(m.t)}</b> <small>Week ${m.w}</small><br>${esc(m.d)}</li>`).join("")}</ul>`:"<p>No missed terms this time.</p>"}</div>`;
+  $("prog").style.width="100%";
+  if(missed.length)$("rm").addEventListener("click",()=>start(missed.slice()));
+  $("ag").addEventListener("click",()=>start());
+}
+$("set").addEventListener("submit",e=>{e.preventDefault();start()});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT")return;
+  if(/^[1-4]$/.test(e.key)&&!locked&&$("o"+(+e.key-1))){answer(+e.key-1)}
+  else if(e.key==="Enter"&&locked&&$("nx")&&document.activeElement!==$("nx")){e.preventDefault();next()}
+});
+start();
+}
+</script>
+</body>
+</html>
